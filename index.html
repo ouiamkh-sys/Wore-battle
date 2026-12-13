@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Word Battle Live</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFF4E0;--card:#FFFFFF;--ink:#2A1F3D;--muted:#6B5C80;--line:#EBD9B8;--a:#E8433F;--b:#0F8F82;--tile:#2A1F3D;--tile-ink:#FFE08A;--btn:#2A1F3D;--btn-ink:#FFFFFF;--bad:#A3262B;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1D1530;--card:#2A2042;--ink:#F6EEFF;--muted:#B9A9D6;--line:#43376A;--a:#FF7A74;--b:#3FD1C0;--tile:#FFE08A;--tile-ink:#2A1F3D;--btn:#FFE08A;--btn-ink:#2A1F3D;--bad:#FF9A9D;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1D1530;--card:#2A2042;--ink:#F6EEFF;--muted:#B9A9D6;--line:#43376A;--a:#FF7A74;--b:#3FD1C0;--tile:#FFE08A;--tile-ink:#2A1F3D;--btn:#FFE08A;--btn-ink:#2A1F3D;--bad:#FF9A9D;color-scheme:dark}
+*{box-sizing:border-box}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.5;display:flex;justify-content:center;padding:16px}
+main{width:100%;max-width:560px}
+h1,h2,.sc b,.tiles span{font-family:"Fredoka","Trebuchet MS",system-ui,sans-serif}
+h1{font-size:clamp(36px,10vw,52px);line-height:1.05;margin:0 0 8px}
+h2{font-size:26px;margin:0 0 6px}
+p{margin:0 0 14px;color:var(--muted)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:20px}
+label{display:block;font-weight:700;margin-bottom:12px}
+input{width:100%;font:inherit;font-weight:700;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:4px}
+input:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
+button{font:inherit;cursor:pointer}
+.go{width:100%;background:var(--btn);color:var(--btn-ink);border:0;border-radius:14px;padding:13px 16px;font-family:"Fredoka",sans-serif;font-weight:700;font-size:20px}
+.go:focus-visible,.ghost:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:700}
+.ghost:disabled{opacity:.45;cursor:default}
+.board{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.sc{border:3px solid var(--line);border-radius:16px;padding:8px 12px;background:var(--card);text-align:center;transition:border-color .2s,transform .2s}
+.sc small{display:block;font-weight:700;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc b{font-size:34px;line-height:1.1}
+#s0 b{color:var(--a)}#s1 b{color:var(--b)}
+#s0.on{border-color:var(--a);transform:scale(1.03)}#s1.on{border-color:var(--b);transform:scale(1.03)}
+.turn{text-align:center;font-weight:700;margin-bottom:8px}
+.turn[data-t="0"]{color:var(--a)}.turn[data-t="1"]{color:var(--b)}
+.clock{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:16px}
+.clock i{display:block;height:100%;width:100%;background:var(--ink);border-radius:99px;transition:width 1s linear}
+.tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:6px 0 14px}
+.tiles span{width:44px;height:52px;display:grid;place-items:center;background:var(--tile);color:var(--tile-ink);border-radius:10px;font-size:28px;font-weight:700;text-transform:uppercase}
+.clue{text-align:center;color:var(--ink);font-weight:700;margin-bottom:14px}
+.row{display:flex;gap:8px}
+.row input{margin:0;font-size:20px;text-transform:uppercase}
+.row .go{width:auto;font-size:18px;padding:10px 18px}
+.tools{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:8px}
+.msg{min-height:26px;text-align:center;font-weight:700;margin-top:10px}
+.msg.bad{color:var(--bad)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.sub{width:100%;margin-top:10px}
+.code{font-family:"Fredoka",sans-serif;font-size:40px;letter-spacing:6px;text-align:center}
+#qr{display:flex;justify-content:center;margin:10px 0}#qr:empty{display:none}#qr img,#qr canvas{background:#fff;padding:10px;border-radius:12px}
+#link{font-size:14px;direction:ltr}
+#status{text-align:center;font-size:14px;margin-bottom:10px;color:var(--muted);font-weight:700}
+.hist{margin-top:12px;font-size:15px}.hist div{border-top:2px solid var(--line);padding:6px 2px}
+</style>
+</head>
+<body>
+<main>
+<div id="status" role="status">Connecting…</div>
+
+<section id="home" class="card">
+<h1>Word Battle</h1>
+<p>Two teams, two phones. The rest of the class watches live.</p>
+<button class="go" id="create">Create a game (organizer)</button>
+</section>
+
+<section id="invite" class="card" hidden>
+<h2>Invite the class</h2>
+<div class="code" id="code"></div>
+<div id="qr"></div>
+<input id="link" readonly aria-label="Game link">
+<button class="ghost sub" id="copy">Copy link</button>
+<p style="margin-top:12px">Keep this page open: it runs the game.</p>
+</section>
+
+<section id="join" class="card" hidden>
+<h2>Join the game</h2>
+<label>Team name<input id="name" maxlength="14" autocomplete="off"></label>
+<button class="go sub" id="j0">Play as Team 1</button>
+<button class="go sub" id="j1">Play as Team 2</button>
+<button class="ghost sub" id="watch">Just watch</button>
+</section>
+
+<section id="game" hidden style="margin-top:12px">
+<div class="board"><div class="sc" id="s0"><small></small><b>0</b></div><div class="sc" id="s1"><small></small><b>0</b></div></div>
+<div class="card">
+<div class="turn" id="turn"></div>
+<div id="play">
+<div class="clock"><i id="clock"></i></div>
+<div class="tiles" id="tiles" aria-label="Scrambled letters"></div>
+<div class="clue" id="clue"></div>
+<div class="row" id="answer"><input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer" placeholder="Your answer"><button class="go" id="check">Check</button></div>
+</div>
+<div class="msg" id="msg" aria-live="polite"></div>
+<div class="tools"><button class="ghost" id="hint">Show first letter (−3)</button><span id="round"></span></div>
+<div class="hist" id="hist"></div>
+</div>
+<button class="go sub" id="start" hidden>Start the battle</button>
+<button class="ghost sub" id="reset" hidden>New game (free both teams)</button>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+var W=[["brave","not afraid of danger"],["garden","a place where flowers and vegetables grow"],["window","you look through it, and it lets light in"],["journey","a long trip from one place to another"],["knowledge","what you know from learning and experience"],["friend","a person you like and trust"],["memory","your ability to remember things"],["practice","doing something again and again to improve"],["language","the words people use to communicate"],["success","achieving what you wanted"],["improve","to become better"],["pronounce","to say a word in a particular way"]];
+var ROUNDS=10,TIME=25;
+var BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
+var $=function(i){return document.getElementById(i)};
+function load(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function rand(n){var a="ABCDEFGHJKMNPQRSTUVWXYZ23456789",s="";for(var i=0;i<n;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
+function shuffle(a){a=a.slice();for(var n=a.length-1;n>0;n--){var j=Math.floor(Math.random()*(n+1));var t=a[n];a[n]=a[j];a[j]=t}return a}
+function scramble(w){var s=w;for(var k=0;k<20&&s===w;k++)s=shuffle(w.split("")).join("");return s}
+
+var q=new URLSearchParams(location.search);
+var room=(q.get("room")||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8);
+var broker=q.get("b")==="1"?1:0;
+var me=load("wb-id")||rand(10);save("wb-id",me);
+var isHost=!!room&&load("wb-host")===room;
+var client=null,view=null,seen=0,watching=false,endAt=0;
+var H=null; /* organizer only: the real game, including the answers */
+
+function topic(x){return "wordbattle-live/"+room+"/"+x}
+function connect(){
+ if(!window.mqtt){$("status").textContent="Could not load the game. Check your internet and reload.";return}
+ var ok=false;
+ client=mqtt.connect(BROKERS[broker],{clientId:"wb_"+rand(12),reconnectPeriod:2000,connectTimeout:8000});
+ client.on("connect",function(){
+  ok=true;$("status").textContent="Connected · room "+room;
+  client.subscribe(topic(isHost?"act":"state"));
+  if(isHost){showInvite();publish()}
+ });
+ client.on("reconnect",function(){$("status").textContent="Reconnecting…"});
+ client.on("message",function(t,buf){
+  var d;try{d=JSON.parse(buf.toString())}catch(e){return}
+  if(!d||typeof d!=="object")return;
+  if(isHost)act(d);else if(Array.isArray(d.teams)){view=d;seen=Date.now();endAt=Date.now()+d.left*1000;render()}
+ });
+ /* organizer only: switch to the backup server before anyone has the link */
+ if(isHost&&!q.get("b"))setTimeout(function(){if(!ok){client.end(true);broker=1;q.set("b","1");history.replaceState(null,"","?"+q);connect()}},9000);
+}
+
+/* ---------- organizer ---------- */
+function fresh(){return {teams:[null,null],sc:[0,0],r:0,phase:"lobby",list:[],tiles:"",clue:"",msg:"",bad:false,hint:"",hist:[],end:0}}
+function publish(){
+ if(!H)return;save("wb-state-"+room,H);
+ var s={teams:H.teams,sc:H.sc,r:H.r,phase:H.phase,tiles:H.tiles,clue:H.clue,msg:H.msg,bad:H.bad,hint:H.hint,hist:H.hist,
+  left:H.phase==="playing"?Math.max(0,Math.ceil((H.end-Date.now())/1000)):0};
+ view=s;seen=Date.now();endAt=Date.now()+s.left*1000;
+ if(client&&client.connected)client.publish(topic("state"),JSON.stringify(s),{retain:true});
+ render();
+}
+function nextRound(){
+ if(H.r>=ROUNDS){H.phase="end";H.msg="";publish();return}
+ var w=H.list[H.r];H.phase="playing";H.tiles=scramble(w[0]);H.clue=w[1];H.msg="";H.hint="";H.end=Date.now()+TIME*1000;publish();
+}
+function finishTurn(win){
+ var t=H.r%2,w=H.list[H.r][0],pts=0,name=H.teams[t].name;
+ if(win){pts=10+Math.max(0,Math.ceil((H.end-Date.now())/1000))-(H.hint?3:0);if(pts<5)pts=5;H.sc[t]+=pts;H.msg="Correct! +"+pts+" points for "+name+".";H.bad=false}
+ else{H.msg="Time is up. The word was “"+w+"”.";H.bad=true}
+ H.hist.unshift((win?"✅ ":"❌ ")+name+": "+w+" (+"+pts+")");
+ H.phase="pause";H.r++;H.end=Date.now()+4000;publish();
+}
+function act(d){
+ if(typeof d.id!=="string")return;
+ var t=d.team===1?1:0;
+ if(d.type==="join"){
+  var name=String(d.name||"").trim().slice(0,14)||"Team "+(t+1);
+  if(H.phase==="lobby"&&(!H.teams[t]||H.teams[t].id===d.id)){
+   if(H.teams[1-t]&&H.teams[1-t].id===d.id)H.teams[1-t]=null;
+   H.teams[t]={id:d.id,name:name};
+  }
+  publish();return;
+ }
+ var team=H.teams[H.r%2];
+ if(H.phase!=="playing"||d.round!==H.r||!team||team.id!==d.id)return;
+ var w=H.list[H.r][0];
+ if(d.type==="hint"){H.hint=w[0].toUpperCase();publish()}
+ if(d.type==="answer"){
+  var v=String(d.value||"").trim().toLowerCase().slice(0,30);
+  if(v===w)finishTurn(true);else{H.msg="“"+v+"” is not right. Try again!";H.bad=true;publish()}
+ }
+}
+var beat=0;
+setInterval(function(){
+ if(isHost&&H){
+  if(H.phase==="playing"&&Date.now()>=H.end)finishTurn(false);
+  else if(H.phase==="pause"&&Date.now()>=H.end)nextRound();
+  else if(++beat%8===0)publish();
+ }
+ tick();
+},250);
+$("start").onclick=function(){
+ if(!H.teams[0]||!H.teams[1])return;
+ H.sc=[0,0];H.r=0;H.hist=[];H.list=shuffle(W).slice(0,ROUNDS);nextRound();
+};
+$("reset").onclick=function(){if(H.phase!=="lobby"&&H.phase!=="end"&&!confirm("Stop this game?"))return;H=fresh();publish()};
+function showInvite(){
+ var u=location.href.split("?")[0]+"?room="+room+(broker?"&b=1":"");
+ $("home").hidden=true;$("invite").hidden=false;$("code").textContent=room;$("link").value=u;
+ $("qr").innerHTML="";if(window.QRCode)new QRCode($("qr"),{text:u,width:180,height:180});
+}
+$("copy").onclick=function(){$("link").select();try{navigator.clipboard.writeText($("link").value)}catch(e){document.execCommand("copy")}$("copy").textContent="Copied"};
+
+/* ---------- everyone ---------- */
+function myTeam(){if(!view||isHost)return -1;for(var i=0;i<2;i++)if(view.teams[i]&&view.teams[i].id===me)return i;return -1}
+function send(o){if(client&&client.connected){o.id=me;client.publish(topic("act"),JSON.stringify(o))}}
+var lastKey="";
+function render(){
+ var v=view;if(!v)return;
+ var mine=myTeam(),t=v.r%2,playing=v.phase==="playing";
+ var n=[0,1].map(function(i){return v.teams[i]?String(v.teams[i].name):"Waiting…"});
+ $("join").hidden=!(!isHost&&v.phase==="lobby"&&mine<0&&!watching);
+ $("game").hidden=!$("join").hidden;
+ if(isHost)$("invite").hidden=v.phase!=="lobby";
+ $("j0").disabled=!!v.teams[0];$("j1").disabled=!!v.teams[1];
+ $("j0").textContent=v.teams[0]?"Team 1 taken: "+n[0]:"Play as Team 1";
+ $("j1").textContent=v.teams[1]?"Team 2 taken: "+n[1]:"Play as Team 2";
+ for(var i=0;i<2;i++){var e=$("s"+i);e.querySelector("small").textContent=n[i]+(mine===i?" (you)":"");e.querySelector("b").textContent=v.sc[i];e.classList.toggle("on",playing&&t===i)}
+ var head="";
+ if(v.phase==="lobby")head=mine>=0?"You are in. Waiting for the organizer to start…":"Waiting for the teams and the start…";
+ else if(v.phase==="end"){var d=v.sc[0]-v.sc[1];head=d===0?"🤝 It’s a draw!":"🏆 "+n[d>0?0:1]+" wins!"}
+ else if(playing)head=mine===t?"Your turn!":n[t]+" is playing";
+ else head="Next round…";
+ $("turn").textContent=head;$("turn").setAttribute("data-t",playing?t:"");
+ $("play").hidden=!(playing||v.phase==="pause");
+ var key=v.phase+v.r+v.tiles;
+ if(key!==lastKey){
+  lastKey=key;$("tiles").innerHTML="";
+  String(v.tiles).split("").forEach(function(c){var s=document.createElement("span");s.textContent=c;$("tiles").appendChild(s)});
+  $("ans").value="";
+ }
+ $("clue").textContent="Clue: "+v.clue;
+ var can=playing&&mine===t;
+ $("answer").hidden=!can;$("hint").hidden=!can;$("hint").disabled=!!v.hint;
+ $("msg").textContent=v.msg||(v.hint&&playing?"It starts with “"+v.hint+"”.":"");$("msg").className="msg"+(v.bad?" bad":"");
+ $("round").textContent=playing?"Round "+(v.r+1)+" of "+ROUNDS:"";
+ $("hist").innerHTML="";v.hist.forEach(function(h){var x=document.createElement("div");x.textContent=h;$("hist").appendChild(x)});
+ $("start").hidden=!(isHost&&(v.phase==="lobby"||v.phase==="end"));
+ $("start").disabled=!(v.teams[0]&&v.teams[1]);
+ $("start").textContent=v.phase==="end"?"Play again":"Start the battle";
+ $("reset").hidden=!isHost;
+ tick();
+}
+function tick(){
+ if(!view)return;
+ $("clock").style.width=view.phase==="playing"?Math.max(0,Math.min(100,(endAt-Date.now())/(TIME*10)))+"%":"0%";
+ if(!isHost&&client&&client.connected)$("status").textContent=Date.now()-seen>7000?"Waiting for the organizer’s phone…":"Connected · room "+room;
+}
+function join(t){var name=$("name").value.trim();if(!name){$("name").focus();return}send({type:"join",team:t,name:name})}
+$("j0").onclick=function(){join(0)};$("j1").onclick=function(){join(1)};
+$("watch").onclick=function(){watching=true;render()};
+function submit(){var v=$("ans").value.trim();if(v){send({type:"answer",round:view.r,value:v});$("ans").select()}}
+$("check").onclick=submit;
+$("ans").onkeydown=function(e){if(e.key==="Enter")submit()};
+$("hint").onclick=function(){send({type:"hint",round:view.r})};
+$("create").onclick=function(){
+ room=rand(5);save("wb-host",room);isHost=true;H=fresh();q=new URLSearchParams("room="+room);
+ history.replaceState(null,"","?"+q);$("home").hidden=true;connect();
+};
+if(room){
+ $("home").hidden=true;
+ if(isHost)H=load("wb-state-"+room)||fresh();
+ connect();
+}else $("status").textContent="";
+</script>
+</body>
+</html>
